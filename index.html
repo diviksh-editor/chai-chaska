@@ -54,6 +54,12 @@ h1,h2,h3{margin:0;font-family:var(--serif);font-weight:500;line-height:1.02;lett
   padding:7px 16px;border-bottom:1px solid rgba(248,241,229,.09);
 }
 .sample-strip b{color:var(--gold-soft);font-weight:500}
+.sample-strip .short{display:none}
+@media(max-width:600px){
+  .sample-strip{font-size:11px;padding:6px 12px}
+  .sample-strip .long{display:none}
+  .sample-strip .short{display:inline}
+}
 
 /* ── intro ────────────────────────────────────── */
 #intro{
@@ -111,7 +117,15 @@ h1,h2,h3{margin:0;font-family:var(--serif);font-weight:500;line-height:1.02;lett
 .status .dot{width:7px;height:7px;border-radius:50%;background:#5FBF7A;box-shadow:0 0 0 0 rgba(95,191,122,.5);animation:pulse 2.6s infinite}
 .status.closed .dot{background:#C2571F;animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(95,191,122,.45)}70%{box-shadow:0 0 0 9px rgba(95,191,122,0)}100%{box-shadow:0 0 0 0 rgba(95,191,122,0)}}
-@media(max-width:760px){.head-nav a:not(.status){display:none}}
+@media(max-width:760px){
+  .head-nav a:not(.status){display:none}
+  .head-in{padding:11px 0;gap:10px}
+  .brand svg{width:27px;height:27px}
+  .brand-name{font-size:14.5px;line-height:1}
+  .brand-name small{font-size:7.6px;letter-spacing:.17em;margin-top:4px}
+  .status{font-size:10.5px;letter-spacing:.05em;padding:7px 11px;gap:6px;white-space:nowrap;flex:none}
+  .status .dot{width:6px;height:6px}
+}
 
 /* ── hero ─────────────────────────────────────── */
 .hero{
@@ -350,7 +364,7 @@ section{position:relative}
   </div>
 </div>
 
-<div class="sample-strip">Sample design prepared for <b>Chai Chaska 2.0</b> — this is a preview, not the cafe's official website.</div>
+<div class="sample-strip"><span class="long">Sample design prepared for <b>Chai Chaska 2.0</b> — this is a preview, not the cafe's official website.</span><span class="short">Preview sample for <b>Chai Chaska 2.0</b> · not the official site</span></div>
 
 <header class="site-head" id="head">
   <div class="wrap head-in">
