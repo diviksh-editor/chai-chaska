@@ -238,7 +238,7 @@ section{position:relative}
 
 /* gallery */
 .gallery{background:var(--cream)}
-.g-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:186px;gap:14px}
 .g-grid figure{margin:0;position:relative;overflow:hidden;border-radius:4px;cursor:zoom-in;background:var(--cream-2)}
 .g-grid img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease),filter .5s}
 .g-grid figure:hover img{transform:scale(1.045)}
@@ -252,9 +252,9 @@ section{position:relative}
 .g-tall{grid-row:span 2}
 .g-wide{grid-column:span 2}
 @media(max-width:860px){
-  .g-grid{grid-template-columns:repeat(2,1fr)}
+  .g-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:170px}
   .g-wide{grid-column:span 2}
-  .g-tall{grid-row:span 1}
+  .g-tall{grid-row:span 2}
 }
 
 /* reviews */
@@ -324,9 +324,9 @@ section{position:relative}
 #lb .n{right:20px;top:50%;transform:translateY(-50%)}
 #lb .cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:12.5px;color:rgba(248,241,229,.6);letter-spacing:.08em;text-transform:uppercase}
 
-/* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.rv.in{opacity:1;transform:none}
+/* reveal (only hidden once JS has confirmed it can animate) */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   html{scroll-behavior:auto}
@@ -590,6 +590,10 @@ section{position:relative}
 </div>
 
 <script>
+document.documentElement.classList.add('js');
+/* if any script error happens later, never leave revealed content hidden */
+addEventListener('error', () => document.documentElement.classList.remove('js'));
+
 /* ---------- menu data (read from the cafe's menu board) ---------- */
 const MENU = [
   { id:'chai', label:'Chai & Coffee', blurb:'Nine kinds of chai, hot coffee and cold coffee', groups:[
@@ -735,21 +739,28 @@ const head = document.getElementById('head');
 addEventListener('scroll', () => head.classList.toggle('stuck', scrollY > 40), { passive:true });
 
 function istNow(){
-  const s = new Date().toLocaleString('en-GB', { timeZone:'Asia/Kolkata', hour12:false,
-    weekday:'short', hour:'2-digit', minute:'2-digit' });
-  const [d, t] = s.split(', ');
-  const [h, m] = t.split(':').map(Number);
-  return { day:d, mins:h * 60 + m };
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Kolkata', hour12:false,
+      weekday:'short', hour:'2-digit', minute:'2-digit' }).formatToParts(new Date());
+    const get = t => (parts.find(p => p.type === t) || {}).value || '';
+    const h = Number(get('hour')) % 24, m = Number(get('minute'));
+    return { day:get('weekday').slice(0,3), mins:h * 60 + m };
+  } catch (err) {
+    const d = new Date();
+    return { day:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()], mins:d.getHours() * 60 + d.getMinutes() };
+  }
 }
 (function status(){
-  const { day, mins } = istNow();
-  const open = mins >= 600 && mins < 1440; // 10:00 – 24:00 IST
-  const pill = document.getElementById('status');
-  pill.querySelector('span').textContent = open ? 'Open till midnight' : 'Closed · opens 10 am';
-  pill.classList.toggle('closed', !open);
-  const map = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
-  const row = document.querySelector('#hours tr[data-day="' + map[day] + '"]');
-  if (row) row.classList.add('now');
+  try {
+    const { day, mins } = istNow();
+    const open = mins >= 600 && mins < 1440; // 10:00 – 24:00 IST
+    const pill = document.getElementById('status');
+    pill.querySelector('span').textContent = open ? 'Open till midnight' : 'Closed · opens 10 am';
+    pill.classList.toggle('closed', !open);
+    const map = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
+    const row = document.querySelector('#hours tr[data-day="' + map[day] + '"]');
+    if (row) row.classList.add('now');
+  } catch (err) { /* status is a nicety; never let it break the page */ }
 })();
 
 /* ---------- reveal on scroll ---------- */
